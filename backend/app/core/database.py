@@ -1,0 +1,26 @@
+"""Database configuration and session management."""
+from sqlmodel import SQLModel, create_engine, Session
+from typing import Generator
+
+from app.core.config import settings
+
+# Create engine
+engine = create_engine(
+    settings.DATABASE_URL,
+    echo=settings.DEBUG,
+    pool_pre_ping=True,
+    pool_size=10,
+    max_overflow=20,
+)
+
+
+def init_db() -> None:
+    """Initialize database tables."""
+    SQLModel.metadata.create_all(engine)
+
+
+def get_session() -> Generator[Session, None, None]:
+    """Get database session."""
+    with Session(engine) as session:
+        yield session
+
